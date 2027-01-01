@@ -1,0 +1,481 @@
+
+{% extends "base.html" %}
+{% block body %}
+
+<style>
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.dash-header h1 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+}
+
+.dash-header p {
+    margin: 6px 0 0;
+    color: var(--muted, #94a3b8);
+    font-size: 13px;
+}
+
+.dash-tag {
+    padding: 8px 13px;
+    border: 1px solid var(--border, #273449);
+    border-radius: 9px;
+    font-size: 12px;
+    color: var(--muted, #94a3b8);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 15px;
+}
+
+.stat-card {
+    position: relative;
+    padding: 20px;
+    border: 1px solid var(--border, #273449);
+    border-radius: 14px;
+    background: var(--card, #111827);
+    transition: transform .2s, border-color .2s;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: #526783;
+}
+
+.stat-label {
+    color: var(--muted, #94a3b8);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.stat-value {
+    display: block;
+    margin-top: 12px;
+    font-size: 29px;
+    font-weight: 750;
+    letter-spacing: -1px;
+}
+
+.stat-icon {
+    position: absolute;
+    right: 17px;
+    top: 17px;
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(99, 102, 241, .12);
+    color: #818cf8;
+    font-size: 17px;
+}
+
+.panel-card {
+    background: var(--card, #111827);
+    border: 1px solid var(--border, #273449);
+    border-radius: 14px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.panel-heading h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.search-form {
+    display: flex;
+    gap: 8px;
+    max-width: 320px;
+    width: 100%;
+}
+
+.search-form input {
+    min-width: 0;
+    flex: 1;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.dashboard table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.dashboard th {
+    padding: 13px 12px;
+    text-align: left;
+    color: var(--muted, #94a3b8);
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    border-bottom: 1px solid var(--border, #273449);
+}
+
+.dashboard td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border, #273449);
+}
+
+.dashboard tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.dashboard tbody tr:hover {
+    background: rgba(148, 163, 184, .045);
+}
+
+.hostname-link {
+    color: var(--text, #e5e7eb);
+    text-decoration: none;
+    font-weight: 650;
+}
+
+.hostname-link:hover {
+    color: #818cf8;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: capitalize;
+    background: rgba(148, 163, 184, .1);
+    color: #cbd5e1;
+}
+
+.status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-pill.running {
+    background: rgba(34, 197, 94, .1);
+    color: #4ade80;
+}
+
+.status-pill.suspended {
+    background: rgba(239, 68, 68, .1);
+    color: #f87171;
+}
+
+.status-pill.stopped {
+    background: rgba(148, 163, 184, .1);
+    color: #94a3b8;
+}
+
+.spec-text {
+    color: var(--muted, #94a3b8);
+    font-size: 12px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 17px;
+}
+
+.page-link {
+    display: inline-block;
+    padding: 8px 13px;
+    border: 1px solid var(--border, #273449);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text, #e5e7eb);
+    font-size: 12px;
+}
+
+.page-link:hover {
+    background: rgba(148, 163, 184, .1);
+}
+
+.bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.notification-item,
+.activity-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border, #273449);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.notification-item:last-child,
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item.unread {
+    color: var(--text, #e5e7eb);
+    font-weight: 600;
+}
+
+.notification-item.read {
+    color: var(--muted, #94a3b8);
+}
+
+.activity-meta {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted, #94a3b8);
+    font-size: 11px;
+}
+
+.empty-state {
+    padding: 25px 10px;
+    text-align: center;
+    color: var(--muted, #94a3b8);
+    font-size: 13px;
+}
+
+.read-form {
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-card {
+        padding: 15px;
+    }
+
+    .dash-header h1 {
+        font-size: 23px;
+    }
+
+    .search-form {
+        max-width: 100%;
+    }
+}
+</style>
+
+<div class="dashboard">
+
+    <div class="dash-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Monitor your VPS infrastructure and recent activity.</p>
+        </div>
+        <div class="dash-tag">NVM PANEL · OVERVIEW</div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        {% for label, value in counts.items() %}
+        <div class="stat-card">
+            <span class="stat-icon">▦</span>
+            <span class="stat-label">{{ label }}</span>
+            <strong class="stat-value">{{ value }}</strong>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- VPS Management -->
+    <div class="panel-card">
+
+        <div class="panel-heading">
+            <h3>VPS Management</h3>
+
+            <form class="search-form" method="get">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Search hostname..."
+                >
+                <button type="submit" class="primary">Search</button>
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hostname</th>
+                        <th>Owner</th>
+                        <th>Node</th>
+                        <th>Status</th>
+                        <th>Resources</th>
+                        <th>Expiration</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for v in page.items %}
+                    <tr>
+                        <td>
+                            <a class="hostname-link"
+                               href="{{ url_for('vps.detail', vps_id=v.id) }}">
+                                {{ v.hostname }}
+                            </a>
+                        </td>
+
+                        <td>{{ v.user.username }}</td>
+                        <td>{{ v.node.name }}</td>
+
+                        <td>
+                            {% set current_status = 'suspended' if v.suspended else v.status %}
+                            <span class="status-pill {{ current_status }}">
+                                {{ current_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="spec-text">
+                                {{ v.cpu }} CPU ·
+                                {{ v.ram }} MB RAM ·
+                                {{ v.disk }} GB Disk
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ v.expires_at.date() if v.expires_at else 'Never' }}
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                No VPS instances found.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <div>
+                {% if page.has_prev %}
+                <a class="page-link"
+                   href="?page={{ page.prev_num }}&q={{ q | urlencode }}">
+                    ← Previous
+                </a>
+                {% endif %}
+            </div>
+
+            <span class="spec-text">
+                Page {{ page.page }} of {{ page.pages }}
+            </span>
+
+            <div>
+                {% if page.has_next %}
+                <a class="page-link"
+                   href="?page={{ page.next_num }}&q={{ q | urlencode }}">
+                    Next →
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Notifications and Activity -->
+    <div class="bottom-grid">
+
+        <div class="panel-card">
+            <div class="panel-heading">
+                <h3>Notifications</h3>
+
+                <form class="read-form"
+                      method="post"
+                      action="{{ url_for('vps.read_notes') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit">Mark all read</button>
+                </form>
+            </div>
+
+            {% for n in notes %}
+            <div class="notification-item {{ 'read' if n.read else 'unread' }}">
+                {{ n.text }}
+                {% if not n.read %}
+                <span class="activity-meta">Unread notification</span>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No notifications available.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-heading">
+                <h3>Recent Activity</h3>
+            </div>
+
+            {% for a in activity %}
+            <div class="activity-item">
+                {{ a.action }}
+                <span class="activity-meta">
+                    {{ a.at.strftime('%d %b %Y, %H:%M') }} UTC
+                    · {{ a.ip }}
+                </span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No recent activity.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,376 @@
+
+{% extends "base.html" %}
+
+{% block body %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+        <div class="auth-brand">
+            <div class="brand-icon">N</div>
+            <div>
+                <h2>NVM PANEL</h2>
+                <span>Next Generation VPS Management</span>
+            </div>
+        </div>
+
+        <div class="auth-heading">
+            <div class="welcome-badge">
+                <span class="status-dot"></span>
+                Secure Authentication
+            </div>
+
+            <h1>
+                {% if mode == 'login' %}
+                    Welcome back.
+                {% elif mode == 'register' %}
+                    Create account.
+                {% else %}
+                    Update password.
+                {% endif %}
+            </h1>
+
+            <p>
+                {% if mode == 'login' %}
+                    Sign in to access and manage your virtual servers.
+                {% elif mode == 'register' %}
+                    Create your NVM account and get started.
+                {% else %}
+                    Keep your account secure with a new password.
+                {% endif %}
+            </p>
+        </div>
+
+        <form method="post" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            {% if mode != 'password' %}
+            <label for="username">Username</label>
+            <div class="input-group">
+                <span class="input-icon">👤</span>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+            {% endif %}
+
+            {% if mode == 'register' %}
+            <label for="email">Email address</label>
+            <div class="input-group">
+                <span class="input-icon">✉</span>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+            {% endif %}
+
+            {% if mode == 'password' %}
+            <label for="old">Current password</label>
+            <div class="input-group">
+                <span class="input-icon">🔒</span>
+                <input
+                    id="old"
+                    name="old"
+                    type="password"
+                    placeholder="Enter current password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+            {% endif %}
+
+            <label for="password">
+                {{ 'New password' if mode == 'password' else 'Password' }}
+            </label>
+
+            <div class="input-group">
+                <span class="input-icon">🔑</span>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    autocomplete="{{ 'new-password' if mode != 'login' else 'current-password' }}"
+                    required
+                >
+                <button type="button" class="password-toggle"
+                    onclick="togglePassword()"
+                    aria-label="Show password">
+                    Show
+                </button>
+            </div>
+
+            <button type="submit" class="auth-submit">
+                <span>
+                    {% if mode == 'login' %}
+                        Sign In
+                    {% elif mode == 'register' %}
+                        Create Account
+                    {% else %}
+                        Update Password
+                    {% endif %}
+                </span>
+                <span class="arrow">→</span>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            {% if mode == 'login' and cfg('registration_enabled') == '1' %}
+                <span>Don't have an account?</span>
+                <a href="{{ url_for('auth.register') }}">Create account</a>
+            {% elif mode == 'register' %}
+                <span>Already have an account?</span>
+                <a href="{{ url_for('auth.login') }}">Sign in</a>
+            {% endif %}
+        </div>
+
+        {% if mode == 'login' %}
+        <div class="auth-help">
+            <span>ⓘ</span>
+            Forgot your password? Contact your administrator for assistance.
+        </div>
+        {% endif %}
+
+        <div class="auth-bottom">
+            <span>© {{ now().year if now is defined else '2027' }} NVM Panel</span>
+            <span>Secure VPS Infrastructure</span>
+        </div>
+
+    </div>
+</div>
+
+<style>
+.auth-wrapper {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px 16px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 36px;
+    border: 1px solid rgba(148,163,184,.15);
+    border-radius: 20px;
+    background: var(--card, #111827);
+    box-shadow: 0 25px 80px rgba(0,0,0,.25);
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 42px;
+}
+
+.brand-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(135deg,#6366f1,#8b5cf6);
+    color: white;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.auth-brand h2 {
+    font-size: 17px;
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+.auth-brand span {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.welcome-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: rgba(99,102,241,.12);
+    color: #a5b4fc;
+    font-size: 11px;
+    margin-bottom: 17px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #818cf8;
+}
+
+.auth-heading h1 {
+    font-size: 30px;
+    letter-spacing: -1px;
+    margin: 0 0 9px;
+}
+
+.auth-heading p {
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.6;
+    margin-bottom: 28px;
+}
+
+.auth-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 18px 0 8px;
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 13px;
+    border: 1px solid rgba(148,163,184,.2);
+    border-radius: 10px;
+    background: rgba(148,163,184,.045);
+    transition: .2s;
+}
+
+.input-group:focus-within {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+}
+
+.input-group input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+}
+
+.input-group input::placeholder {
+    color: #64748b;
+}
+
+.input-icon {
+    font-size: 14px;
+}
+
+.password-toggle {
+    border: none;
+    background: transparent;
+    color: #a5b4fc;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.auth-submit {
+    width: 100%;
+    height: 49px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 27px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(110deg,#6366f1,#7c3aed);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.auth-submit:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.arrow {
+    font-size: 20px;
+}
+
+.auth-footer {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 24px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.auth-footer a {
+    color: #a5b4fc;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-help {
+    margin-top: 23px;
+    padding: 12px;
+    border-radius: 9px;
+    background: rgba(148,163,184,.06);
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.auth-help span {
+    color: #a5b4fc;
+    margin-right: 5px;
+}
+
+.auth-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(148,163,184,.12);
+    color: #64748b;
+    font-size: 10px;
+}
+
+@media(max-width:480px) {
+    .auth-card {
+        padding: 25px 20px;
+    }
+
+    .auth-heading h1 {
+        font-size: 26px;
+    }
+}
+</style>
+
+<script>
+function togglePassword() {
+    const input = document.getElementById('password');
+    const button = document.querySelector('.password-toggle');
+
+    if (!input || !button) return;
+
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    button.textContent = visible ? 'Hide' : 'Show';
+    button.setAttribute('aria-label',
+        visible ? 'Hide password' : 'Show password');
+}
+</script>
+{% endblock %}

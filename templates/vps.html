@@ -1,0 +1,570 @@
+
+{% extends "base.html" %}
+{% block body %}
+
+<style>
+.vps-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 22px 12px;
+}
+
+.vps-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.vps-header h1 {
+    font-size: 26px;
+    margin: 0 0 8px;
+    font-weight: 750;
+}
+
+.vps-header p {
+    margin: 0;
+    color: var(--muted,#888);
+    font-size: 13px;
+}
+
+.vps-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.vps-card {
+    background: var(--card,#171a23);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 14px;
+    padding: 21px;
+    margin-bottom: 17px;
+}
+
+.vps-card h3 {
+    font-size: 15px;
+    margin: 0 0 17px;
+}
+
+.vps-card-subtitle {
+    color: var(--muted,#888);
+    font-size: 12px;
+    margin-top: -10px;
+    margin-bottom: 18px;
+}
+
+.vps-section-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 19px;
+}
+
+.vps-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: rgba(99,102,241,.12);
+    color: #818cf8;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.vps-section-title h3 {
+    margin: 0 0 4px;
+}
+
+.vps-section-title p {
+    color: var(--muted,#888);
+    font-size: 11px;
+    margin: 0;
+}
+
+.vps-monitor {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.monitor-item {
+    background: var(--bg,#10131b);
+    border: 1px solid var(--border,#292d39);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.monitor-item span {
+    display: block;
+    color: var(--muted,#888);
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.monitor-item strong {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.vps-progress {
+    width: 100%;
+    height: 8px;
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--border,#303442);
+    margin: 8px 0 15px;
+    accent-color: #6366f1;
+}
+
+.vps-log {
+    background: #0c1018;
+    color: #a5b4fc;
+    border: 1px solid var(--border,#292d39);
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 230px;
+    overflow-y: auto;
+    min-height: 45px;
+}
+
+.vps-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.vps-actions button {
+    padding: 10px 17px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.vps-actions button[name="action"] {
+    border: 1px solid var(--border,#343746);
+}
+
+.vps-actions .danger {
+    background: #dc2626;
+    color: white;
+    border: 0;
+}
+
+.vps-details-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+}
+
+.detail-box {
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border,#292d39);
+    background: var(--bg,#10131b);
+    min-width: 0;
+}
+
+.detail-box span {
+    display: block;
+    color: var(--muted,#888);
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.detail-box strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.vps-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+}
+
+.vps-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.vps-field label {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.vps-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid var(--border,#343746);
+    background: var(--bg,#10131b);
+    color: var(--text,white);
+    border-radius: 8px;
+    outline: none;
+}
+
+.vps-field input:focus {
+    border-color: #818cf8;
+}
+
+.vps-save {
+    background: #6366f1;
+    color: white;
+    border: 0;
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.activity-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border,#292d39);
+    font-size: 13px;
+}
+
+.activity-item:last-child {
+    border-bottom: 0;
+}
+
+.activity-item time {
+    color: var(--muted,#888);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.password-box {
+    background: var(--bg,#10131b);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 9px;
+    padding: 13px;
+    margin-top: 15px;
+}
+
+.password-box summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.password-box code {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-top: 12px;
+}
+
+@media(max-width:650px) {
+    .vps-details-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .vps-monitor {
+        grid-template-columns: 1fr 1fr;
+    }
+    .vps-admin-grid {
+        grid-template-columns: 1fr;
+    }
+    .vps-card {
+        padding: 16px;
+    }
+}
+
+@media(max-width:400px) {
+    .vps-monitor,
+    .vps-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="vps-page">
+
+    <!-- HEADER -->
+    <div class="vps-header">
+        <div>
+            <h1>{{ v.hostname }}</h1>
+            <p>Virtual Private Server / Instance Management</p>
+        </div>
+
+        <div class="vps-badges">
+            <span class="badge {{ v.status }}">{{ v.status }}</span>
+            {% if v.suspended %}
+            <span class="badge suspended">Suspended</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- LIVE MONITORING -->
+    <div class="vps-card" id="live"
+         data-url="{{ url_for('vps.status', vps_id=v.id) }}"
+         data-state="{{ v.status }}">
+
+        <div class="vps-section-title">
+            <div class="vps-icon">◉</div>
+            <div>
+                <h3>Live Monitoring</h3>
+                <p>Real-time VPS status and deployment information</p>
+            </div>
+        </div>
+
+        <div class="vps-monitor">
+            <div class="monitor-item">
+                <span>Instance Status</span>
+                <strong>{{ v.status|title }}</strong>
+            </div>
+
+            <div class="monitor-item">
+                <span>Deployment Progress</span>
+                <strong>{{ v.progress }}%</strong>
+            </div>
+        </div>
+
+        <progress class="vps-progress"
+                  max="100" value="{{ v.progress }}"></progress>
+
+        <h3>System Metrics</h3>
+        <pre class="vps-log" id="metrics">Loading system metrics...</pre>
+
+        <h3 style="margin-top:20px;">Deployment Console</h3>
+        <pre class="vps-log" id="log">{{ v.log }}</pre>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="vps-card">
+
+        <div class="vps-section-title">
+            <div class="vps-icon">⚡</div>
+            <div>
+                <h3>Power Management</h3>
+                <p>Manage your VPS instance</p>
+            </div>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('vps.action', vps_id=v.id) }}"
+              class="vps-actions">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            {% for a in ['start','stop','restart','kill'] %}
+            <button type="submit" name="action" value="{{ a }}"
+                    {% if a == 'kill' %}
+                    data-confirm="Force stop this VPS?"
+                    {% endif %}>
+                {% if a == 'start' %}▶ Start
+                {% elif a == 'stop' %}■ Stop
+                {% elif a == 'restart' %}↻ Restart
+                {% else %}⏹ Force Stop{% endif %}
+            </button>
+            {% endfor %}
+
+            <button type="submit" name="action" value="reinstall"
+                    data-confirm="Reinstall erases ALL VPS data. Continue?">
+                ↻ Reinstall
+            </button>
+
+            {% if me.role == 'admin' %}
+            <button type="submit" name="action"
+                    value="{{ 'unsuspend' if v.suspended else 'suspend' }}">
+                {{ 'Unsuspend' if v.suspended else 'Suspend' }}
+            </button>
+
+            <button type="submit" class="danger"
+                    name="action" value="delete"
+                    data-confirm="Permanently delete this VPS? This cannot be undone.">
+                Delete VPS
+            </button>
+            {% endif %}
+
+        </form>
+    </div>
+
+    <!-- VPS INFORMATION -->
+    <div class="vps-card">
+
+        <div class="vps-section-title">
+            <div class="vps-icon">▤</div>
+            <div>
+                <h3>Instance Information</h3>
+                <p>Configuration and infrastructure details</p>
+            </div>
+        </div>
+
+        <div class="vps-details-grid">
+
+            <div class="detail-box">
+                <span>Hostname</span>
+                <strong>{{ v.hostname }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>Virtualization</span>
+                <strong>{{ v.node.type|upper }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>Operating System / Image</span>
+                <strong>{{ v.image }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>Deployment Node</span>
+                <strong>{{ v.node.name }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>Location</span>
+                <strong>{{ v.node.location }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>CPU Allocation</span>
+                <strong>{{ v.cpu }} Cores</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>Memory Allocation</span>
+                <strong>{{ v.ram }} MB</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>Storage Allocation</span>
+                <strong>{{ v.disk }} GB</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>Network Address</span>
+                <strong>
+                    {{ v.ip if v.node.type == 'proxmox'
+                       else 'Private Docker Network' }}
+                </strong>
+            </div>
+
+            <div class="detail-box">
+                <span>Expiration</span>
+                <strong>
+                    {{ v.expires_at.date() if v.expires_at else 'Never' }}
+                </strong>
+            </div>
+
+        </div>
+
+        {% if password %}
+        <details class="password-box">
+            <summary>🔐 Initial Root Password</summary>
+            <code>{{ password }}</code>
+        </details>
+        {% endif %}
+
+        {% if v.node.type == 'docker' %}
+        <div style="margin-top:18px;">
+            <a href="{{ url_for('vps.container_logs', vps_id=v.id) }}">
+                View Container Logs →
+            </a>
+        </div>
+
+        <p class="field-hint" style="margin-top:12px;">
+            Note: Docker disk size is currently a reservation only
+            and is not enforced.
+        </p>
+        {% endif %}
+
+    </div>
+
+    <!-- ADMIN MANAGEMENT -->
+    {% if me.role == 'admin' %}
+    <div class="vps-card">
+
+        <div class="vps-section-title">
+            <div class="vps-icon">⚙</div>
+            <div>
+                <h3>Administrator Settings</h3>
+                <p>Modify instance ownership and resource allocation</p>
+            </div>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('admin.edit_vps', vps_id=v.id) }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="vps-admin-grid">
+
+                <div class="vps-field">
+                    <label>Owner User ID</label>
+                    <input name="user_id" type="number"
+                           value="{{ v.user_id }}" required>
+                </div>
+
+                <div class="vps-field">
+                    <label>CPU Cores</label>
+                    <input name="cpu" type="number"
+                           value="{{ v.cpu }}" min="1" required>
+                </div>
+
+                <div class="vps-field">
+                    <label>RAM (MB)</label>
+                    <input name="ram" type="number"
+                           value="{{ v.ram }}" min="128" required>
+                </div>
+
+                <div class="vps-field">
+                    <label>Expiration Date</label>
+                    <input name="expires_at" type="date"
+                           value="{{ v.expires_at.date() if v.expires_at }}">
+                </div>
+
+            </div>
+
+            <div style="margin-top:20px;">
+                <button type="submit" class="vps-save">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- ACTIVITY -->
+    <div class="vps-card">
+
+        <div class="vps-section-title">
+            <div class="vps-icon">◷</div>
+            <div>
+                <h3>Activity History</h3>
+                <p>Recent VPS management events</p>
+            </div>
+        </div>
+
+        {% for a in logs %}
+        <div class="activity-item">
+            <strong>{{ a.action }}</strong>
+            <time>{{ a.at.strftime('%F %R') }}</time>
+        </div>
+        {% else %}
+        <p class="field-hint">No activity recorded yet.</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

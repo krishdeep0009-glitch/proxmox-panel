@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ cfg('panel_name') }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<style>:root{--accent:{{ cfg('theme_color') }}}</style>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head><body>
+{% if me %}<aside>
+  <h2>{{ cfg('panel_name') }}</h2>
+  <a href="{{ url_for('vps.dashboard') }}">Dashboard {% if unread %}<b>{{ unread }}</b>{% endif %}</a>
+  {% if me.role == 'admin' %}
+  <a href="{{ url_for('admin.deploy') }}">Deploy VPS</a>
+  <a href="{{ url_for('admin.nodes') }}">Nodes</a>
+  <a href="{{ url_for('admin.users') }}">Users</a>
+  <a href="{{ url_for('admin.settings') }}">Settings</a>
+  {% endif %}
+  <a href="{{ url_for('auth.password') }}">Password</a>
+  <button id="theme" type="button">Light / dark</button>
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Log out</button></form>
+</aside>{% endif %}
+<main>
+  {% if me and cfg('announcement') %}<div class="card">{{ cfg('announcement') }}</div>{% endif %}
+  {% for category, text in get_flashed_messages(with_categories=true) %}
+  <div class="toast {{ category }}">{{ text }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main></body></html>

@@ -1,0 +1,576 @@
+
+{% extends "base.html" %}
+{% block body %}
+
+<style>
+.users-page {
+    max-width: 1150px;
+    margin: auto;
+    padding: 22px 12px;
+}
+
+.users-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.users-header h1 {
+    font-size: 26px;
+    margin: 0 0 7px;
+}
+
+.users-header p {
+    font-size: 12px;
+    color: var(--muted,#888);
+    margin: 0;
+}
+
+.users-card {
+    background: var(--card,#171a23);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 14px;
+    padding: 21px;
+    margin-bottom: 17px;
+}
+
+.users-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.users-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(99,102,241,.13);
+    color: #818cf8;
+    font-size: 18px;
+}
+
+.users-section-heading h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.users-section-heading p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted,#888);
+}
+
+.users-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 15px;
+}
+
+.users-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.users-field label {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.users-field input,
+.users-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border,#343746);
+    background: var(--bg,#10131b);
+    color: var(--text,#fff);
+    outline: none;
+    font-size: 13px;
+}
+
+.users-field input:focus,
+.users-field select:focus {
+    border-color: #818cf8;
+}
+
+.users-create-btn {
+    background: #6366f1;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.user-profile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.user-identity {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.user-avatar {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(99,102,241,.15);
+    color: #a5b4fc;
+    font-size: 18px;
+    font-weight: 750;
+    flex-shrink: 0;
+}
+
+.user-identity h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.user-identity p {
+    color: var(--muted,#888);
+    font-size: 11px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.user-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.user-tag {
+    font-size: 10px;
+    font-weight: 650;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: rgba(99,102,241,.12);
+    color: #a5b4fc;
+}
+
+.user-vps-section {
+    border-top: 1px solid var(--border,#292d39);
+    padding-top: 15px;
+    margin-bottom: 18px;
+}
+
+.user-vps-section > span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted,#888);
+    margin-bottom: 10px;
+}
+
+.user-vps-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.user-vps-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 11px;
+    background: var(--bg,#10131b);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 8px;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.user-vps-link:hover {
+    border-color: #818cf8;
+}
+
+.user-form-section {
+    border-top: 1px solid var(--border,#292d39);
+    padding-top: 18px;
+    margin-top: 15px;
+}
+
+.user-form-section h4 {
+    font-size: 13px;
+    margin: 0 0 15px;
+}
+
+.user-permissions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.user-permission {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 13px;
+    background: var(--bg,#10131b);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.user-permission input {
+    accent-color: #6366f1;
+}
+
+.user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.user-actions button {
+    padding: 10px 17px;
+    border-radius: 8px;
+    border: 1px solid var(--border,#343746);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.user-actions .danger {
+    background: #dc2626;
+    color: white;
+    border: 0;
+}
+
+.users-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.users-pagination a {
+    padding: 10px 16px;
+    border: 1px solid var(--border,#343746);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.users-pagination a:hover {
+    border-color: #818cf8;
+}
+
+.users-empty {
+    color: var(--muted,#888);
+    font-size: 12px;
+    padding: 12px 0;
+}
+
+@media(max-width:650px) {
+    .users-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .users-card {
+        padding: 16px;
+    }
+
+    .users-header h1 {
+        font-size: 23px;
+    }
+}
+</style>
+
+<div class="users-page">
+
+    <!-- HEADER -->
+    <div class="users-header">
+        <div>
+            <h1>User Management</h1>
+            <p>Manage accounts, permissions and VPS resource allocations.</p>
+        </div>
+    </div>
+
+    <!-- CREATE USER -->
+    <div class="users-card">
+
+        <div class="users-section-heading">
+            <div class="users-icon">＋</div>
+            <div>
+                <h3>Create New User</h3>
+                <p>Register a new account on your hosting platform.</p>
+            </div>
+        </div>
+
+        <form method="post">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+            <input type="hidden" name="op" value="create">
+
+            <div class="users-grid">
+
+                <div class="users-field">
+                    <label>Username</label>
+                    <input name="username"
+                           placeholder="Enter username" required>
+                </div>
+
+                <div class="users-field">
+                    <label>Email Address</label>
+                    <input name="email" type="email"
+                           placeholder="user@example.com" required>
+                </div>
+
+                <div class="users-field">
+                    <label>Temporary Password</label>
+                    <input name="password" type="password"
+                           placeholder="Create temporary password"
+                           required>
+                </div>
+
+            </div>
+
+            <div style="margin-top:18px;">
+                <button class="users-create-btn" type="submit">
+                    ＋ Create User
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- USER LIST -->
+    {% for u in page.items %}
+
+    <div class="users-card">
+
+        <div class="user-profile">
+
+            <div class="user-identity">
+                <div class="user-avatar">
+                    {{ u.username[0]|upper }}
+                </div>
+
+                <div>
+                    <h3>{{ u.username }}</h3>
+                    <p>#{{ u.id }} · {{ u.email }}</p>
+                </div>
+            </div>
+
+            <div class="user-meta">
+                <span class="user-tag">{{ u.role|upper }}</span>
+                <span class="user-tag">
+                    {{ u.status|upper }}
+                </span>
+                <span class="user-tag">
+                    {{ u.vps|length }} VPS
+                </span>
+            </div>
+
+        </div>
+
+        <!-- VPS LIST -->
+        <div class="user-vps-section">
+
+            <span>Assigned Virtual Servers</span>
+
+            <div class="user-vps-list">
+
+                {% for v in u.vps %}
+                <a class="user-vps-link"
+                   href="{{ url_for('vps.detail', vps_id=v.id) }}">
+                    ☁ {{ v.hostname }} →
+                </a>
+                {% else %}
+                <span class="users-empty">
+                    No VPS assigned to this user.
+                </span>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <!-- ACCOUNT MANAGEMENT -->
+        <div class="user-form-section">
+
+            <h4>Account Configuration</h4>
+
+            <form method="post">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="hidden" name="id"
+                       value="{{ u.id }}">
+
+                <div class="users-grid">
+
+                    <div class="users-field">
+                        <label>Account Role</label>
+                        <select name="role">
+                            {% for r in ['user','admin'] %}
+                            <option value="{{ r }}"
+                                {{ 'selected' if u.role == r }}>
+                                {{ r|title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="users-field">
+                        <label>Account Status</label>
+                        <select name="status">
+                            {% for s in ['active','pending','suspended'] %}
+                            <option value="{{ s }}"
+                                {{ 'selected' if u.status == s }}>
+                                {{ s|title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- RESOURCE LIMITS -->
+                <div class="user-form-section">
+
+                    <h4>Resource Limits</h4>
+
+                    <div class="users-grid">
+
+                        {% for k in ['max_vps','max_cpu','max_ram','max_disk'] %}
+
+                        <div class="users-field">
+                            <label>
+                                {% if k == 'max_vps' %}Maximum VPS
+                                {% elif k == 'max_cpu' %}Maximum CPU Cores
+                                {% elif k == 'max_ram' %}Maximum RAM (MB)
+                                {% else %}Maximum Disk (GB){% endif %}
+                            </label>
+
+                            <input name="{{ k }}"
+                                   type="number"
+                                   min="0"
+                                   value="{{ u[k] }}">
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                <!-- PERMISSIONS -->
+                <div class="user-form-section">
+
+                    <h4>Virtualization Permissions</h4>
+
+                    <div class="user-permissions">
+
+                        <label class="user-permission">
+                            <input type="checkbox"
+                                   name="allow_docker"
+                                   {{ 'checked' if u.allow_docker }}>
+                            Docker Access
+                        </label>
+
+                        <label class="user-permission">
+                            <input type="checkbox"
+                                   name="allow_lxc"
+                                   {{ 'checked' if u.allow_lxc }}>
+                            Proxmox LXC Access
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="user-form-section">
+
+                    <h4>Security</h4>
+
+                    <div class="users-field">
+                        <label>Reset User Password</label>
+                        <input name="password"
+                               type="password"
+                               autocomplete="new-password"
+                               placeholder="Leave empty to keep current password">
+                    </div>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="user-actions">
+
+                    <button type="submit"
+                            name="op" value="save"
+                            class="users-create-btn">
+                        Save Changes
+                    </button>
+
+                    <button type="submit"
+                            name="op" value="delete"
+                            class="danger"
+                            data-confirm="Delete this user permanently?">
+                        Delete User
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="users-card">
+        <p class="users-empty">No users found.</p>
+    </div>
+
+    {% endfor %}
+
+    <!-- PAGINATION -->
+    <div class="users-pagination">
+
+        {% if page.has_prev %}
+        <a href="?page={{ page.prev_num }}">
+            ← Previous
+        </a>
+        {% endif %}
+
+        <span class="users-empty">
+            Page {{ page.page }} of {{ page.pages }}
+        </span>
+
+        {% if page.has_next %}
+        <a href="?page={{ page.next_num }}">
+            Next →
+        </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

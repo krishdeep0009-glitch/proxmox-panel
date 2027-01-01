@@ -1,0 +1,18 @@
+[Unit]
+Description=NVM Node Agent
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=nvmagent
+SupplementaryGroups=docker
+ExecStart=/opt/nvm-agent/venv/bin/python /opt/nvm-agent/node_agent.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

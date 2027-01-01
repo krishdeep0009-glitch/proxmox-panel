@@ -1,0 +1,744 @@
+
+{% extends "base.html" %}
+{% block body %}
+
+<style>
+.nodes-page {
+    max-width: 1150px;
+    margin: auto;
+    padding: 22px 12px;
+}
+
+.nodes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.nodes-header h1 {
+    font-size: 26px;
+    margin: 0 0 7px;
+}
+
+.nodes-header p {
+    color: var(--muted,#888);
+    font-size: 12px;
+    margin: 0;
+}
+
+.nodes-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.nodes-stat {
+    background: var(--card,#171a23);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 12px;
+    padding: 17px;
+}
+
+.nodes-stat span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted,#888);
+    margin-bottom: 10px;
+}
+
+.nodes-stat strong {
+    font-size: 25px;
+    font-weight: 750;
+}
+
+.nodes-card {
+    background: var(--card,#171a23);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 14px;
+    padding: 21px;
+    margin-bottom: 17px;
+}
+
+.nodes-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.nodes-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(99,102,241,.13);
+    color: #818cf8;
+    font-size: 18px;
+}
+
+.nodes-section-title h3 {
+    font-size: 15px;
+    margin: 0 0 4px;
+}
+
+.nodes-section-title p {
+    font-size: 11px;
+    color: var(--muted,#888);
+    margin: 0;
+}
+
+.node-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.node-heading h3 {
+    font-size: 16px;
+    margin: 0 0 6px;
+}
+
+.node-heading p {
+    font-size: 11px;
+    color: var(--muted,#888);
+    margin: 0;
+}
+
+.node-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.node-tag {
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(99,102,241,.12);
+    color: #a5b4fc;
+}
+
+.node-metrics {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.node-metric {
+    padding: 13px;
+    background: var(--bg,#10131b);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 9px;
+}
+
+.node-metric span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted,#888);
+    margin-bottom: 9px;
+}
+
+.node-metric strong {
+    font-size: 19px;
+}
+
+.node-vps {
+    border-top: 1px solid var(--border,#292d39);
+    padding-top: 14px;
+    margin-bottom: 18px;
+}
+
+.node-vps > span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted,#888);
+    margin-bottom: 10px;
+}
+
+.node-vps-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.node-vps-links a {
+    padding: 8px 11px;
+    border-radius: 7px;
+    background: var(--bg,#10131b);
+    border: 1px solid var(--border,#292d39);
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.nodes-form-section {
+    border-top: 1px solid var(--border,#292d39);
+    padding-top: 18px;
+    margin-top: 16px;
+}
+
+.nodes-form-section h4 {
+    font-size: 13px;
+    margin: 0 0 15px;
+}
+
+.nodes-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+}
+
+.nodes-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.nodes-field label {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.nodes-field input,
+.nodes-field select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 41px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border,#343746);
+    background: var(--bg,#10131b);
+    color: var(--text,#fff);
+    outline: none;
+    font-size: 12px;
+}
+
+.nodes-field input:focus,
+.nodes-field select:focus {
+    border-color: #818cf8;
+}
+
+.nodes-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    padding: 11px;
+    background: var(--bg,#10131b);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 8px;
+}
+
+.nodes-checkbox input {
+    accent-color: #6366f1;
+}
+
+.nodes-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.nodes-actions button {
+    border-radius: 8px;
+    padding: 10px 15px;
+    border: 1px solid var(--border,#343746);
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.nodes-actions .primary {
+    background: #6366f1;
+    color: white;
+    border: 0;
+}
+
+.nodes-actions .danger {
+    background: #dc2626;
+    color: white;
+    border: 0;
+}
+
+.nodes-actions .test {
+    background: rgba(34,197,94,.12);
+    color: #22c55e;
+    border-color: rgba(34,197,94,.25);
+}
+
+.node-secret {
+    background: var(--bg,#10131b);
+    border: 1px solid var(--border,#292d39);
+    border-radius: 10px;
+    padding: 15px;
+    overflow: hidden;
+}
+
+.node-secret pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #a5b4fc;
+}
+
+.nodes-empty {
+    color: var(--muted,#888);
+    font-size: 12px;
+    padding: 12px 0;
+}
+
+@media(max-width:750px) {
+    .nodes-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:550px) {
+    .nodes-card {
+        padding: 16px;
+    }
+
+    .nodes-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .node-metrics {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .nodes-header h1 {
+        font-size: 23px;
+    }
+}
+</style>
+
+<div class="nodes-page">
+
+    <!-- HEADER -->
+    <div class="nodes-header">
+        <div>
+            <h1>Infrastructure Nodes</h1>
+            <p>Monitor, configure and manage your hosting infrastructure.</p>
+        </div>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="nodes-grid">
+
+        {% for label, value in [
+            ('Total Nodes', nodes|length),
+            ('Online', nodes|selectattr('online')|list|length),
+            ('Offline', nodes|rejectattr('online')|list|length),
+            ('Healthy', nodes|selectattr('healthy')|list|length)
+        ] %}
+
+        <div class="nodes-stat">
+            <span>{{ label }}</span>
+            <strong>{{ value }}</strong>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- NEW AGENT SECRET -->
+    {% if new_secret %}
+
+    <div class="nodes-card">
+
+        <div class="nodes-section-title">
+            <div class="nodes-icon">🔐</div>
+            <div>
+                <h3>Agent Configuration</h3>
+                <p>New node credentials generated successfully.</p>
+            </div>
+        </div>
+
+        <div class="node-secret">
+            <strong>config.yml — Shown Once</strong>
+
+            <pre>panel_url: "{{ panel_url }}"
+node_id: {{ new_secret[0] }}
+secret: "{{ new_secret[1] }}"
+listen: "127.0.0.1:8700"</pre>
+        </div>
+
+        <p class="nodes-empty">
+            Keep this configuration private. Do not share the secret publicly.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+    <!-- EXISTING NODES -->
+    {% for n in nodes %}
+
+    <div class="nodes-card">
+
+        <div class="node-heading">
+
+            <div>
+                <h3>#{{ n.id }} · {{ n.name }}</h3>
+                <p>{{ n.location }} · {{ n.type|upper }}</p>
+            </div>
+
+            <div class="node-badges">
+
+                <span class="badge {{ 'running' if n.online else 'error' }}">
+                    {{ 'Online' if n.online else 'Offline' }}
+                </span>
+
+                <span class="node-tag">
+                    {{ 'Healthy' if n.healthy else 'Unhealthy' }}
+                </span>
+
+                {% if n.maintenance %}
+                <span class="node-tag">Maintenance</span>
+                {% endif %}
+
+                {% if not n.enabled %}
+                <span class="node-tag">Disabled</span>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- METRICS -->
+        <div class="node-metrics">
+
+            <div class="node-metric">
+                <span>CPU Usage</span>
+                <strong>{{ n.stats.get('cpu_pct','?') }}%</strong>
+            </div>
+
+            <div class="node-metric">
+                <span>RAM Usage</span>
+                <strong>{{ n.stats.get('ram_pct','?') }}%</strong>
+            </div>
+
+            <div class="node-metric">
+                <span>Disk Usage</span>
+                <strong>{{ n.stats.get('disk_pct','?') }}%</strong>
+            </div>
+
+        </div>
+
+        <p class="nodes-empty">
+            Last heartbeat: {{ n.last_seen or 'Never' }} UTC
+        </p>
+
+        {% if n.error %}
+        <p style="color:#ef4444;font-size:12px;">
+            Error: {{ n.error }}
+        </p>
+        {% endif %}
+
+        <!-- ASSIGNED VPS -->
+        <div class="node-vps">
+
+            <span>Assigned Virtual Servers</span>
+
+            <div class="node-vps-links">
+
+                {% for v in n.vps %}
+                <a href="{{ url_for('vps.detail', vps_id=v.id) }}">
+                    ☁ {{ v.hostname }} →
+                </a>
+                {% else %}
+                <span class="nodes-empty">No VPS assigned.</span>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- EDIT NODE -->
+        <div class="nodes-form-section">
+
+            <h4>Node Configuration</h4>
+
+            <form method="post">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="hidden" name="id"
+                       value="{{ n.id }}">
+
+                <div class="nodes-form-grid">
+
+                    <div class="nodes-field">
+                        <label>Node URL</label>
+                        <input name="url" value="{{ n.url }}" required>
+                    </div>
+
+                    <div class="nodes-field">
+                        <label>Location</label>
+                        <input name="location" value="{{ n.location }}">
+                    </div>
+
+                    {% for k in ['max_cpu','max_ram','max_disk'] %}
+
+                    <div class="nodes-field">
+                        <label>
+                            {% if k == 'max_cpu' %}Maximum CPU Cores
+                            {% elif k == 'max_ram' %}Maximum RAM (MB)
+                            {% else %}Maximum Disk (GB){% endif %}
+                        </label>
+
+                        <input name="{{ k }}" type="number"
+                               min="0" value="{{ n[k] }}">
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="nodes-form-section">
+
+                    <h4>Node Availability</h4>
+
+                    <div class="nodes-form-grid">
+
+                        <label class="nodes-checkbox">
+                            <input type="checkbox" name="enabled"
+                                   {{ 'checked' if n.enabled }}>
+                            Enable Node
+                        </label>
+
+                        <label class="nodes-checkbox">
+                            <input type="checkbox" name="maintenance"
+                                   {{ 'checked' if n.maintenance }}>
+                            Maintenance Mode
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="nodes-actions">
+
+                    <button class="primary"
+                            name="op" value="save">
+                        Save Configuration
+                    </button>
+
+                    <button class="test"
+                            name="op" value="test">
+                        Test Connection
+                    </button>
+
+                    {% if n.type == 'docker' %}
+                    <button name="op" value="rotate"
+                            data-confirm="The agent disconnects until its configuration is updated. Continue?">
+                        Rotate Agent Token
+                    </button>
+                    {% endif %}
+
+                    <button class="danger"
+                            name="op" value="delete"
+                            data-confirm="Remove this node permanently?">
+                        Delete Node
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="nodes-card">
+        <p class="nodes-empty">
+            No infrastructure nodes configured. Add your first node below.
+        </p>
+    </div>
+
+    {% endfor %}
+
+    <!-- ADD NODE -->
+    <div class="nodes-card">
+
+        <div class="nodes-section-title">
+            <div class="nodes-icon">＋</div>
+            <div>
+                <h3>Add Infrastructure Node</h3>
+                <p>Register a new Docker or Proxmox infrastructure node.</p>
+            </div>
+        </div>
+
+        <form method="post">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden" name="op" value="create">
+
+            <div class="nodes-form-grid">
+
+                <div class="nodes-field">
+                    <label>Node Name</label>
+                    <input name="name"
+                           placeholder="e.g. India Node 01" required>
+                </div>
+
+                <div class="nodes-field">
+                    <label>Description</label>
+                    <input name="description"
+                           placeholder="Production hosting node">
+                </div>
+
+                <div class="nodes-field">
+                    <label>Virtualization Type</label>
+                    <select name="type" id="type">
+                        <option value="docker">Docker</option>
+                        <option value="proxmox">Proxmox (LXC)</option>
+                    </select>
+                </div>
+
+                <div class="nodes-field">
+                    <label>Location</label>
+                    <input name="location"
+                           placeholder="India / Germany">
+                </div>
+
+                <div class="nodes-field" style="grid-column:1/-1;">
+                    <label>Node HTTPS URL</label>
+                    <input name="url"
+                           placeholder="https://node1.example.com"
+                           required>
+                </div>
+
+            </div>
+
+            <!-- PROXMOX -->
+            <div class="nodes-form-section" data-for="proxmox">
+
+                <h4>Proxmox Configuration</h4>
+
+                <div class="nodes-form-grid">
+
+                    <div class="nodes-field">
+                        <label>Proxmox Node Name</label>
+                        <input name="pve_node" placeholder="pve">
+                    </div>
+
+                    <div class="nodes-field">
+                        <label>API Token ID</label>
+                        <input name="token_id"
+                               placeholder="nvm@pve!panel">
+                    </div>
+
+                    <div class="nodes-field">
+                        <label>API Token Secret</label>
+                        <input name="token_secret"
+                               type="password"
+                               autocomplete="new-password">
+                    </div>
+
+                    <div class="nodes-field">
+                        <label>Disk Storage</label>
+                        <input name="storage" value="local-lvm">
+                    </div>
+
+                    <div class="nodes-field">
+                        <label>Template Storage</label>
+                        <input name="template_storage" value="local">
+                    </div>
+
+                    <div class="nodes-field">
+                        <label>Network Bridge</label>
+                        <input name="bridge" value="vmbr0">
+                    </div>
+
+                </div>
+
+                <div style="margin-top:15px;">
+                    <label class="nodes-checkbox">
+                        <input type="checkbox" name="verify_tls" checked>
+                        Verify TLS Certificate
+                    </label>
+                </div>
+
+            </div>
+
+            <!-- RESOURCES -->
+            <div class="nodes-form-section">
+
+                <h4>Resource Capacity</h4>
+
+                <div class="nodes-form-grid">
+
+                    <div class="nodes-field">
+                        <label>CPU Cores to Sell</label>
+                        <input name="max_cpu" type="number"
+                               value="4" min="1" required>
+                    </div>
+
+                    <div class="nodes-field">
+                        <label>RAM to Sell (MB)</label>
+                        <input name="max_ram" type="number"
+                               value="4096" min="128" required>
+                    </div>
+
+                    <div class="nodes-field">
+                        <label>Disk to Sell (GB)</label>
+                        <input name="max_disk" type="number"
+                               value="50" min="1" required>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="nodes-actions">
+                <button class="primary" type="submit">
+                    ＋ Register Node
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+    const type = document.getElementById('type');
+
+    function updateFields() {
+        document.querySelectorAll('[data-for]').forEach(el => {
+            const visible = el.dataset.for === type.value;
+
+            el.style.display = visible ? '' : 'none';
+
+            el.querySelectorAll('input, select').forEach(input => {
+                input.disabled = !visible;
+            });
+        });
+    }
+
+    type.addEventListener('change', updateFields);
+    updateFields();
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,419 @@
+
+{% extends "base.html" %}
+
+{% block body %}
+
+<style>
+.deploy-wrapper {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 24px 12px;
+}
+
+.deploy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.deploy-header h1 {
+    font-size: 27px;
+    margin: 0 0 7px;
+    font-weight: 750;
+}
+
+.deploy-header p {
+    color: var(--muted, #888);
+    font-size: 13px;
+    margin: 0;
+}
+
+.deploy-status {
+    padding: 8px 14px;
+    border-radius: 9px;
+    background: rgba(34,197,94,.10);
+    color: #22c55e;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.deploy-card {
+    background: var(--card, #171a23);
+    border: 1px solid var(--border, #292d39);
+    border-radius: 15px;
+    padding: 24px;
+    margin-bottom: 18px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.section-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(99,102,241,.13);
+    color: #818cf8;
+    font-size: 18px;
+}
+
+.section-heading h3 {
+    font-size: 15px;
+    margin: 0 0 4px;
+}
+
+.section-heading p {
+    font-size: 12px;
+    color: var(--muted, #888);
+    margin: 0;
+}
+
+.deploy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 18px;
+}
+
+.deploy-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.deploy-field.full {
+    grid-column: 1 / -1;
+}
+
+.deploy-field label {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--text, inherit);
+}
+
+.deploy-field input,
+.deploy-field select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 43px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border, #343746);
+    background: var(--bg, #10131b);
+    color: var(--text, #fff);
+    outline: none;
+    font-size: 13px;
+    transition: border .2s;
+}
+
+.deploy-field input:focus,
+.deploy-field select:focus {
+    border-color: #818cf8;
+}
+
+.field-hint {
+    color: var(--muted, #888);
+    font-size: 11px;
+}
+
+.deploy-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    align-items: center;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+
+.deploy-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 24px;
+    background: #6366f1;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.deploy-btn:hover {
+    background: #4f46e5;
+    transform: translateY(-1px);
+}
+
+.deploy-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+@media(max-width:650px) {
+    .deploy-grid {
+        grid-template-columns: 1fr;
+    }
+    .deploy-card {
+        padding: 17px;
+    }
+    .deploy-header h1 {
+        font-size: 23px;
+    }
+}
+</style>
+
+<div class="deploy-wrapper">
+
+    <div class="deploy-header">
+        <div>
+            <h1>Deploy VPS</h1>
+            <p>Create and provision a new virtual private server.</p>
+        </div>
+        <span class="deploy-status">● Deployment Ready</span>
+    </div>
+
+    <form method="post" id="deployForm">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <!-- BASIC CONFIGURATION -->
+        <div class="deploy-card">
+
+            <div class="section-heading">
+                <div class="section-icon">☁</div>
+                <div>
+                    <h3>Basic Configuration</h3>
+                    <p>Choose the VPS owner and infrastructure.</p>
+                </div>
+            </div>
+
+            <div class="deploy-grid">
+
+                <div class="deploy-field">
+                    <label>VPS Owner</label>
+                    <select name="user_id" required>
+                        {% for u in users %}
+                        <option value="{{ u.id }}">
+                            {{ u.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="deploy-field">
+                    <label>Virtualization Type</label>
+                    <select name="type" id="type">
+                        <option value="docker">Docker Container</option>
+                        <option value="proxmox">LXC (Proxmox)</option>
+                    </select>
+                </div>
+
+                <div class="deploy-field full">
+                    <label>Deployment Node</label>
+                    <select name="node_id" id="node">
+                        <option value="auto">
+                            Automatic — Most Available RAM
+                        </option>
+                        {% for n in nodes %}
+                        <option value="{{ n.id }}"
+                                data-type="{{ n.type }}">
+                            {{ n.name }} —
+                            {{ 'Healthy' if n.healthy else 'Unavailable' }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <span class="field-hint">
+                        Automatic selection chooses the node with the
+                        most available RAM.
+                    </span>
+                </div>
+
+                <div class="deploy-field" data-for="docker">
+                    <label>Docker Image</label>
+                    <select name="image">
+                        {% for i in images %}
+                        <option>{{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="deploy-field" data-for="proxmox">
+                    <label>Proxmox Template</label>
+                    <select name="template" id="template">
+                    </select>
+                    <span class="field-hint">
+                        Select a specific Proxmox node first.
+                    </span>
+                </div>
+
+                <div class="deploy-field full">
+                    <label>Hostname</label>
+                    <input name="hostname"
+                           placeholder="e.g. axora-vps-001"
+                           required>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RESOURCE CONFIGURATION -->
+        <div class="deploy-card">
+
+            <div class="section-heading">
+                <div class="section-icon">⚙</div>
+                <div>
+                    <h3>Resource Allocation</h3>
+                    <p>Configure CPU, memory and storage limits.</p>
+                </div>
+            </div>
+
+            <div class="deploy-grid">
+
+                <div class="deploy-field">
+                    <label>CPU Cores</label>
+                    <input name="cpu" type="number"
+                           value="1" min="1" required>
+                    <span class="field-hint">
+                        Number of allocated CPU cores.
+                    </span>
+                </div>
+
+                <div class="deploy-field">
+                    <label>RAM (MB)</label>
+                    <input name="ram" type="number"
+                           value="512" min="128" required>
+                    <span class="field-hint">
+                        Memory allocation in megabytes.
+                    </span>
+                </div>
+
+                <div class="deploy-field">
+                    <label>Swap Memory (MB)</label>
+                    <input name="swap" type="number"
+                           value="512" min="0">
+                </div>
+
+                <div class="deploy-field">
+                    <label>Disk Space (GB)</label>
+                    <input name="disk" type="number"
+                           value="8" min="1" required>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- NETWORK CONFIGURATION -->
+        <div class="deploy-card" data-for="proxmox">
+
+            <div class="section-heading">
+                <div class="section-icon">⇄</div>
+                <div>
+                    <h3>Network Configuration</h3>
+                    <p>Configure the LXC container network.</p>
+                </div>
+            </div>
+
+            <div class="deploy-grid">
+
+                <div class="deploy-field">
+                    <label>IP Address</label>
+                    <input name="ip" value="dhcp"
+                           placeholder="dhcp or 10.0.0.5/24">
+                </div>
+
+                <div class="deploy-field">
+                    <label>Gateway</label>
+                    <input name="gateway"
+                           placeholder="e.g. 10.0.0.1">
+                </div>
+
+            </div>
+        </div>
+
+        <!-- EXPIRATION -->
+        <div class="deploy-card">
+
+            <div class="section-heading">
+                <div class="section-icon">◷</div>
+                <div>
+                    <h3>Subscription Settings</h3>
+                    <p>Set the VPS expiration date.</p>
+                </div>
+            </div>
+
+            <div class="deploy-field">
+                <label>Expiration Date</label>
+                <input name="expires_at" type="date">
+                <span class="field-hint">
+                    Leave empty if the VPS has no expiration date.
+                </span>
+            </div>
+
+        </div>
+
+        <div class="deploy-actions">
+            <button type="submit" class="deploy-btn"
+                    data-confirm="Deploy VPS with these settings?">
+                🚀 Deploy VPS
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+(function () {
+    const type = document.getElementById('type');
+    const node = document.getElementById('node');
+    const template = document.getElementById('template');
+
+    function updateFields() {
+        const selectedType = type.value;
+
+        document.querySelectorAll('[data-for]').forEach(el => {
+            const show = el.dataset.for === selectedType;
+            el.style.display = show ? '' : 'none';
+
+            el.querySelectorAll('input, select').forEach(input => {
+                input.disabled = !show;
+            });
+        });
+
+        updateTemplate();
+    }
+
+    function updateTemplate() {
+        if (!template) return;
+
+        template.innerHTML = '';
+
+        const selectedNode = node.options[node.selectedIndex];
+        const isProxmox = selectedNode &&
+            selectedNode.dataset.type === 'proxmox';
+
+        if (type.value !== 'proxmox') return;
+
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = isProxmox
+            ? 'Select Proxmox template'
+            : 'Select a specific Proxmox node first';
+
+        template.appendChild(option);
+    }
+
+    type.addEventListener('change', updateFields);
+    node.addEventListener('change', updateTemplate);
+
+    updateFields();
+})();
+</script>
+
+{% endblock %}
